@@ -1,0 +1,19 @@
+# cp env.example .env, fill it in, then: docker compose up -d --build
+name: openplayx-arr
+services:
+  arr:
+    image: ${ARR_IMAGE:-openplayx/mcp-arr:local}
+    build: ..
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      LISTEN: ":8830"
+    ports:
+      - "${BIND:-127.0.0.1}:${PORT:-18830}:8830"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 64
